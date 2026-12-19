@@ -115,6 +115,13 @@ def apply_temporary_single_choice(questions, incomplete_ids):
     return None
 
 
+def correct_truth_and_value_option(questions):
+    original = "实践与价值在实践和认识活动中是相互制约、相互引导、相互促进的"
+    for question in questions:
+        if question["stem"] == "真理和价值的对立统一关系表现在" and question["options"][1] == original:
+            question["options"][1] = original.replace("实践与价值", "真理与价值", 1)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workbook", type=Path)
@@ -128,8 +135,9 @@ def main():
         args.workbook, load_supplement([VERIFIED_OPTIONS, *args.supplement]), args.expected_count
     )
     source_data = json.dumps(questions, ensure_ascii=False, indent=2)
-    # The formerly ungradable item has no saved answers to invalidate.
+    # These corrections preserve the IDs and keys of previously gradable items.
     version = hashlib.sha256(source_data.encode("utf-8")).hexdigest()[:16]
+    correct_truth_and_value_option(questions)
     single_choice_id = apply_temporary_single_choice(questions, incomplete)
     if single_choice_id is not None:
         incomplete.remove(single_choice_id)
