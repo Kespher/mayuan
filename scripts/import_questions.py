@@ -98,6 +98,23 @@ def convert(workbook, supplements, expected_count):
     return questions, repaired, incomplete
 
 
+def apply_temporary_single_choice(questions, incomplete_ids):
+    original_options = [
+        "一定时期一定程度上对社会生产力的发展具有推动作用",
+        "引起社会经济严重倒退",
+        "产生了国家垄断资本主义",
+        "不断地促进生产力和社会经济向前发展",
+    ]
+    for question_id in incomplete_ids:
+        question = questions[question_id - 1]
+        if (question["stem"], question["answer"], question["options"]) == (
+            "垄断资本主义的历史作用是", "AE", original_options
+        ):
+            question.update(answer="A", type="单选")
+            return question_id
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workbook", type=Path)
@@ -110,8 +127,14 @@ def main():
     questions, repaired, incomplete = convert(
         args.workbook, load_supplement([VERIFIED_OPTIONS, *args.supplement]), args.expected_count
     )
+    source_data = json.dumps(questions, ensure_ascii=False, indent=2)
+    # The formerly ungradable item has no saved answers to invalidate.
+    version = hashlib.sha256(source_data.encode("utf-8")).hexdigest()[:16]
+    single_choice_id = apply_temporary_single_choice(questions, incomplete)
+    if single_choice_id is not None:
+        incomplete.remove(single_choice_id)
+        print(f"第 {single_choice_id} 题暂按单选 A 判分。")
     data = json.dumps(questions, ensure_ascii=False, indent=2)
-    version = hashlib.sha256(data.encode("utf-8")).hexdigest()[:16]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
         "// 由 scripts/import_questions.py 生成。\n"

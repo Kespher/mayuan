@@ -3277,8 +3277,8 @@ export const questionDatabase = [
       "产生了国家垄断资本主义",
       "不断地促进生产力和社会经济向前发展"
     ],
-    "answer": "AE",
-    "type": "多选"
+    "answer": "A",
+    "type": "单选"
   },
   {
     "id": 274,
