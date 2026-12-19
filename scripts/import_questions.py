@@ -1,0 +1,128 @@
+"""Convert the review workbook to the browser question bank."""
+
+import argparse
+import hashlib
+import json
+from collections import defaultdict
+from pathlib import Path
+import re
+import unicodedata
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+
+NS = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "public/assets/js/data/questions.js"
+VERIFIED_OPTIONS = Path(__file__).with_name("verified-options.json")
+LETTERS = "ABCDE"
+
+
+def read_rows(workbook):
+    with ZipFile(workbook) as archive:
+        strings = []
+        if "xl/sharedStrings.xml" in archive.namelist():
+            shared = ET.fromstring(archive.read("xl/sharedStrings.xml"))
+            strings = [read_text(entry) for entry in shared]
+        sheet = ET.fromstring(archive.read("xl/worksheets/sheet1.xml"))
+
+    for row in sheet.findall("s:sheetData/s:row", NS):
+        cells = {}
+        for cell in row.findall("s:c", NS):
+            value = cell.findtext("s:v", namespaces=NS)
+            if cell.get("t") == "s" and value is not None:
+                value = strings[int(value)]
+            elif cell.get("t") == "inlineStr":
+                value = read_text(cell)
+            if value and value.strip():
+                column = re.sub(r"\d+$", "", cell.attrib["r"])
+                cells[column] = value.strip()
+        if cells:
+            yield int(row.attrib["r"]), cells
+
+
+def read_text(element):
+    return "".join(node.text or "" for node in element.findall(".//s:t", NS))
+
+
+def match_key(stem, options):
+    return tuple(re.sub(r"\s+", "", unicodedata.normalize("NFKC", text)) for text in [stem, *options])
+
+
+def load_supplement(paths):
+    by_question = defaultdict(dict)
+    for path in paths:
+        questions = json.loads(path.read_text(encoding="utf-8-sig"))["questions"]
+        for question in questions:
+            options = {option["label"]: option["text"].strip() for option in question["options"]}
+            if not all(options.get(letter) for letter in LETTERS):
+                continue
+            key = match_key(question["question"], [options[letter] for letter in "ABCD"])
+            by_question[key][match_key(options["E"], [])] = options["E"]
+    return by_question
+
+
+def convert(workbook, supplements, expected_count):
+    rows = list(read_rows(workbook))
+    if len(rows) < 2 or [rows[1][1].get(column) for column in "ABCDE"] != [
+        "标题", "选项A", "选项B", "选项C", "选项D"
+    ]:
+        raise ValueError("工作表的第二行应依次包含标题、选项 A–D。")
+
+    questions = []
+    repaired = []
+    incomplete = []
+    for row_number, cells in rows[2:]:
+        if set(cells) != set("ABCDEF"):
+            raise ValueError(f"Excel 第 {row_number} 行应有题干、四个选项和答案。")
+        stem = cells["A"]
+        options = [cells[column] for column in "BCDE"]
+        answer = "".join(sorted(cells["F"].upper()))
+        if not re.fullmatch(r"[A-E]+", answer) or len(answer) != len(set(answer)):
+            raise ValueError(f"Excel 第 {row_number} 行的答案无效。")
+
+        question_id = len(questions) + 1
+        if "E" in answer:
+            candidates = supplements.get(match_key(stem, options), {})
+            if len(candidates) == 1:
+                options.append(next(iter(candidates.values())))
+                repaired.append(question_id)
+            else:
+                incomplete.append(question_id)
+        questions.append({
+            "id": question_id, "stem": stem, "options": options, "answer": answer,
+            "type": "单选" if len(answer) == 1 else "多选",
+        })
+
+    if len(questions) != expected_count:
+        raise ValueError(f"题库有 {len(questions)} 题，预期 {expected_count} 题。")
+    return questions, repaired, incomplete
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("workbook", type=Path)
+    parser.add_argument("--supplement", type=Path, action="append", default=[],
+                        help="可重复传入含题干及 A–E 选项的本地 JSON 题库")
+    parser.add_argument("--expected-count", type=int, default=456)
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    args = parser.parse_args()
+
+    questions, repaired, incomplete = convert(
+        args.workbook, load_supplement([VERIFIED_OPTIONS, *args.supplement]), args.expected_count
+    )
+    data = json.dumps(questions, ensure_ascii=False, indent=2)
+    version = hashlib.sha256(data.encode("utf-8")).hexdigest()[:16]
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(
+        "// 由 scripts/import_questions.py 生成。\n"
+        f'export const bankVersion = "{version}";\n'
+        f"export const questionDatabase = {data};\n",
+        encoding="utf-8", newline="\n",
+    )
+    singles = sum(question["type"] == "单选" for question in questions)
+    print(f"共 {len(questions)} 题，单选 {singles}，多选 {len(questions) - singles}。")
+    print(f"补全选项 E：{repaired}；仅供参考：{incomplete}。")
+
+
+if __name__ == "__main__":
+    main()

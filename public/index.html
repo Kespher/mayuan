@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6d242d">
+  <meta name="description" content="马克思主义基本原理选择题练习。按题型刷题、随机练习、复习错题。">
+  <title>马原题库 · 马克思主义基本原理练习</title>
+  <link rel="icon" href="./assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="./assets/css/app.css">
+  <script type="module" src="./assets/js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#question-stem">跳到题目</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="马原题库首页">
+        <span class="brand-mark" aria-hidden="true">原</span>
+        <span>马原题库</span>
+      </a>
+      <nav class="mode-nav" aria-label="练习模式">
+        <button type="button" id="practice-mode" aria-pressed="true">题库练习</button>
+        <button type="button" id="review-mode" aria-pressed="false">错题本 <span id="wrong-count">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="app">
+    <section class="page-intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">马克思主义基本原理</h1>
+        <p id="bank-description">正在载入题库…</p>
+      </div>
+      <div class="segmented" id="order-controls" role="group" aria-label="练习顺序">
+        <button type="button" data-order="sequence" aria-pressed="true">顺序练习</button>
+        <button type="button" data-order="random" aria-pressed="false">随机练习</button>
+      </div>
+    </section>
+
+    <div class="study-layout" id="study-layout" hidden>
+      <section class="practice" aria-label="答题区">
+        <div class="practice-toolbar">
+          <div class="filter-tabs" role="group" aria-label="筛选题型">
+            <button type="button" data-type="all" aria-pressed="true">全部</button>
+            <button type="button" data-type="single" aria-pressed="false">单选</button>
+            <button type="button" data-type="multiple" aria-pressed="false">多选</button>
+          </div>
+          <span id="position" class="position"></span>
+        </div>
+
+        <article class="card question-card" id="question-card" aria-labelledby="question-stem">
+          <div class="question-labels">
+            <span id="question-type" class="type-tag"></span>
+            <span id="source-id" class="source-id"></span>
+          </div>
+          <h2 id="question-stem" tabindex="-1"></h2>
+          <p id="question-instruction" class="question-instruction"></p>
+          <div id="options" class="options" role="group" aria-label="选项"></div>
+          <div id="answer-feedback" class="feedback" role="status" hidden>
+            <strong id="feedback-title"></strong>
+            <span id="feedback-detail"></span>
+          </div>
+          <div class="question-actions">
+            <button type="button" class="button secondary" id="previous-question"><span aria-hidden="true">←</span> 上一题</button>
+            <div class="action-end">
+              <button type="button" class="button secondary" id="next-question">下一题 <span aria-hidden="true">→</span></button>
+              <button type="button" class="button primary" id="submit-answer" hidden>提交答案</button>
+            </div>
+          </div>
+        </article>
+
+        <section class="card empty-card" id="empty-card" aria-labelledby="empty-title" hidden>
+          <h2 id="empty-title" tabindex="-1"></h2>
+          <p id="empty-detail"></p>
+          <button type="button" class="button primary" id="empty-action">返回题库练习</button>
+        </section>
+        <p class="keyboard-hint">键盘 <kbd>A</kbd>–<kbd>E</kbd> 选项，<kbd>Enter</kbd> 提交或继续，<kbd>←</kbd> <kbd>→</kbd> 切题</p>
+      </section>
+
+      <aside class="study-sidebar" aria-label="进度与题号导航">
+        <section class="card overview" aria-labelledby="overview-title">
+          <div class="panel-heading">
+            <h2 id="overview-title">练习进度</h2>
+            <button type="button" class="text-button" id="show-summary">查看小结</button>
+          </div>
+          <div class="metrics">
+            <div class="metric"><strong id="answered-count">0</strong><span id="answered-total"></span><div>已答 / 可作答</div></div>
+            <div class="metric"><strong id="accuracy">—</strong><div>正确率</div></div>
+          </div>
+          <progress id="progress" value="0" max="1" aria-label="已完成题目数"></progress>
+          <div class="overview-foot">
+            <span id="storage-note">进度保存在当前浏览器</span>
+            <button type="button" class="text-button" id="reset-practice">重练</button>
+          </div>
+        </section>
+
+        <details class="card question-map" id="question-map" open>
+          <summary class="panel-heading">答题卡 <span aria-hidden="true" class="chevron"></span></summary>
+          <form id="jump-form" class="jump-form">
+            <label for="jump-number" class="sr-only">题库题号</label>
+            <input id="jump-number" type="number" inputmode="numeric" min="1" step="1" placeholder="输入题号" required>
+            <button class="button secondary" type="submit">跳转</button>
+          </form>
+          <p id="jump-error" class="jump-error" role="status" hidden></p>
+          <div id="map-grid" class="map-grid" aria-label="题号"></div>
+          <div class="map-pages">
+            <button type="button" class="map-arrow" id="map-back" aria-label="上一页题号">‹</button>
+            <span id="map-range"></span>
+            <button type="button" class="map-arrow" id="map-forward" aria-label="下一页题号">›</button>
+          </div>
+          <div class="map-key" aria-label="题号颜色">
+            <span><i class="key-correct"></i>答对</span>
+            <span><i class="key-incorrect"></i>答错</span>
+            <span><i class="key-reference"></i>仅参考</span>
+          </div>
+        </details>
+      </aside>
+    </div>
+    <noscript><p>请启用 JavaScript 后打开题库。</p></noscript>
+  </main>
+
+  <dialog id="summary-dialog" aria-labelledby="summary-title">
+    <div class="panel-heading">
+      <h2 id="summary-title">练习小结</h2>
+      <form method="dialog"><button type="submit" class="map-arrow close-button" aria-label="关闭小结">×</button></form>
+    </div>
+    <p id="summary-context"></p>
+    <dl class="summary-metrics">
+      <div><dt>已答</dt><dd id="summary-answered"></dd></div>
+      <div><dt>答对</dt><dd id="summary-correct"></dd></div>
+      <div><dt>正确率</dt><dd id="summary-accuracy"></dd></div>
+    </dl>
+    <div class="dialog-actions">
+      <button type="button" class="button secondary" id="summary-return">回到练习</button>
+      <button type="button" class="button primary" id="summary-continue">继续未答题</button>
+    </div>
+  </dialog>
+</body>
+</html>

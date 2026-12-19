@@ -1,0 +1,33 @@
+# 马原题库
+
+马克思主义基本原理选择题练习站。支持顺序与随机练习、单选与多选筛选、答题卡跳转、练习小结和错题重做。答题进度和错题保存在当前浏览器。
+
+交互参考 [Kespher/xigai](https://github.com/Kespher/xigai)。单选在选择后判题，多选选完后提交。错题本中重做答对的题会从待复习列表移出。
+
+## 题库
+
+使用《马原选择题题库（更新）.xlsx》的原始题序与答案，共 456 题，其中单选 212 题、多选 244 题。题号从 Excel 的第一道题开始编号。
+
+Excel 有 12 道题的答案涉及 E 选项。`scripts/verified-options.json` 记录了经题干和 A–D 逐项匹配后补回的 11 个选项。第 294 题的 E 项来自《25马原选择题库.pdf》第 181 页，其余补项来自《马原题库.json》和《马原期末全量清洗题库（2026-2027上·同学共用版）.json》。第 273 题缺少可核对的 E 项，网页将它标为「仅供参考」，题库答案仍显示为 A、E，可作答题数为 455。
+
+如需从原表重新生成数据，在项目根目录传入 Excel 文件的路径。
+
+```powershell
+python scripts/import_questions.py '../马原选择题题库（更新）.xlsx'
+```
+
+## 本地预览
+
+在项目根目录启动静态服务器，然后打开 [localhost:8765](http://127.0.0.1:8765/)。
+
+```powershell
+python -m http.server 8765 --bind 127.0.0.1 --directory public
+```
+
+## Cloudflare Pages
+
+发布目录为 `public`。使用 Git 集成时选择 `main` 分支，构建命令留空，输出目录填 `public`。已登录 Wrangler 且创建 Pages 项目后，也可以在项目根目录直接上传 `public`。 [Cloudflare Pages 部署文档](https://developers.cloudflare.com/pages/get-started/direct-upload/)
+
+```powershell
+npx wrangler pages deploy public --project-name PROJECT_NAME --branch main
+```
