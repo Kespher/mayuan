@@ -115,11 +115,26 @@ def apply_temporary_single_choice(questions, incomplete_ids):
     return None
 
 
-def correct_truth_and_value_option(questions):
-    original = "实践与价值在实践和认识活动中是相互制约、相互引导、相互促进的"
+def correct_option_typos(questions):
+    corrections = {
+        "法国科学家路易 · 巴斯德说：“在观察事物之际，机遇偏爱有准备的头脑。”这句话强调了": (
+            3,
+            "人们在认识事物是要有理性的指导",
+            "人们在认识事物时要有理性的指导",
+        ),
+        "真理和价值的对立统一关系表现在": (
+            1,
+            "实践与价值在实践和认识活动中是相互制约、相互引导、相互促进的",
+            "真理与价值在实践和认识活动中是相互制约、相互引导、相互促进的",
+        ),
+    }
     for question in questions:
-        if question["stem"] == "真理和价值的对立统一关系表现在" and question["options"][1] == original:
-            question["options"][1] = original.replace("实践与价值", "真理与价值", 1)
+        correction = corrections.get(question["stem"])
+        if correction is None:
+            continue
+        index, original, corrected = correction
+        if question["options"][index] == original:
+            question["options"][index] = corrected
 
 
 def main():
@@ -137,7 +152,7 @@ def main():
     source_data = json.dumps(questions, ensure_ascii=False, indent=2)
     # These corrections preserve the IDs and keys of previously gradable items.
     version = hashlib.sha256(source_data.encode("utf-8")).hexdigest()[:16]
-    correct_truth_and_value_option(questions)
+    correct_option_typos(questions)
     single_choice_id = apply_temporary_single_choice(questions, incomplete)
     if single_choice_id is not None:
         incomplete.remove(single_choice_id)
