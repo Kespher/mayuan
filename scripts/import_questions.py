@@ -158,6 +158,11 @@ def correct_option_typos(questions):
             "实践与价值在实践和认识活动中是相互制约、相互引导、相互促进的",
             "真理与价值在实践和认识活动中是相互制约、相互引导、相互促进的",
         ),
+        "社会主义发展史的两次飞跃": (
+            3,
+            "社会主义由理论到实践",
+            "社会主义由理论到实践的发展",
+        ),
     }
     for question in questions:
         correction = corrections.get(question["stem"])
