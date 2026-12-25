@@ -39,6 +39,15 @@
 
     <div class="study-layout" id="study-layout" hidden>
       <section class="practice" aria-label="答题区">
+        <div class="scope-picker" id="scope-picker" hidden>
+          <span class="scope-label" id="scope-label">复习范围</span>
+          <div class="scope-tabs" role="group" aria-labelledby="scope-label">
+            <button type="button" data-scope="all" aria-pressed="true">全部 <span class="scope-count"></span></button>
+            <button type="button" data-scope="direct" aria-pressed="false">直接覆盖 <span class="scope-count"></span></button>
+            <button type="button" data-scope="partial" aria-pressed="false">部分覆盖 <span class="scope-count"></span></button>
+            <button type="button" data-scope="outside" aria-pressed="false">未覆盖 <span class="scope-count"></span></button>
+          </div>
+        </div>
         <div class="practice-toolbar">
           <div class="filter-tabs" role="group" aria-label="筛选题型">
             <button type="button" data-type="all" aria-pressed="true">全部</button>

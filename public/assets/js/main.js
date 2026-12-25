@@ -1,10 +1,12 @@
 import { bankVersion, previousBankVersion, questionDatabase } from './data/questions.js';
+import { scopeQuestionIds } from './data/review-scope.js';
 
 const LETTERS = 'ABCDE';
 const PAGE_SIZE = 40;
 const STORAGE_KEY = `mayuan-progress-${bankVersion}`;
 const PREVIOUS_STORAGE_KEY = `mayuan-progress-${previousBankVersion}`;
 const TYPES = { all: '全部题型', single: '单选题', multiple: '多选题' };
+const SCOPE_NAMES = { direct: '直接覆盖', partial: '部分覆盖', outside: '未覆盖' };
 const REVIEW_LABELS = {
   updated: 'AI复核后修改',
   disputed: '存疑',
@@ -16,8 +18,13 @@ const correctedAnswers = Object.fromEntries(questionDatabase
   .filter(question => question.answerBeforeCorrection)
   .map(question => [question.id, question.answer]));
 const allIds = [...questionsById.keys()];
+const scopeIds = Object.fromEntries(Object.entries(scopeQuestionIds).map(([scope, ids]) => [scope, new Set(ids)]));
+const classifiedIds = Object.values(scopeQuestionIds).flat();
+const hasScopeData = classifiedIds.length === allIds.length && new Set(classifiedIds).size === allIds.length &&
+  classifiedIds.every(id => questionsById.has(id));
 const byId = id => document.getElementById(id);
 const typeButtons = [...document.querySelectorAll('[data-type]')];
+const scopeButtons = [...document.querySelectorAll('[data-scope]')];
 const orderButtons = [...document.querySelectorAll('[data-order]')];
 
 function canGrade(question) {
@@ -26,7 +33,7 @@ function canGrade(question) {
 
 function freshState() {
   return {
-    mode: 'practice', order: 'sequence', filters: { practice: 'all', review: 'all' },
+    mode: 'practice', order: 'sequence', scope: 'all', filters: { practice: 'all', review: 'all' },
     answers: {}, wrongIds: [], reviewIds: [], reviewAnswers: {}, randomIds: [], positions: {},
   };
 }
@@ -56,6 +63,7 @@ function readState() {
     if (!saved) return next;
     next.mode = saved.mode === 'review' ? 'review' : 'practice';
     next.order = saved.order === 'random' ? 'random' : 'sequence';
+    if (hasScopeData && Object.hasOwn(scopeIds, saved.scope)) next.scope = saved.scope;
     for (const mode of ['practice', 'review']) {
       if (Object.hasOwn(TYPES, saved.filters?.[mode])) next.filters[mode] = saved.filters[mode];
     }
@@ -106,8 +114,9 @@ function shuffle(ids) {
   return result;
 }
 
-function positionKey() {
-  return `${state.mode}/${state.filters[state.mode]}/${state.order}`;
+function positionKey(order = state.order) {
+  const key = `${state.mode}/${state.filters[state.mode]}/${order}`;
+  return state.mode === 'practice' && state.scope !== 'all' ? `${key}/${state.scope}` : key;
 }
 
 function activeAnswers() {
@@ -120,9 +129,11 @@ function rebuildQueue() {
   }
   const ids = state.order === 'random' ? state.randomIds : allIds;
   const reviewIds = new Set(state.reviewIds);
+  const allowedScopeIds = state.mode === 'practice' ? scopeIds[state.scope] : undefined;
   const filter = state.filters[state.mode];
   queue = ids.map(id => questionsById.get(id)).filter(question => {
     if (state.mode === 'review' && !reviewIds.has(question.id)) return false;
+    if (allowedScopeIds && !allowedScopeIds.has(question.id)) return false;
     return filter === 'all' || `${question.type}题` === TYPES[filter];
   });
   index = Math.max(0, queue.findIndex(question => question.id === state.positions[positionKey()]));
@@ -161,6 +172,8 @@ function render() {
   byId('bank-description').textContent = reviewing
     ? `${state.wrongIds.length} 道待复习 · 重做答对后自动移出错题本`
     : bankDescription;
+  byId('scope-picker').hidden = reviewing || !hasScopeData;
+  scopeButtons.forEach(button => updateToggle(button, button.dataset.scope === state.scope));
   typeButtons.forEach(button => updateToggle(button, button.dataset.type === state.filters[state.mode]));
   orderButtons.forEach(button => updateToggle(button, button.dataset.order === state.order));
   byId('order-controls').hidden = reviewing && queue.length === 0;
@@ -177,6 +190,12 @@ function render() {
 }
 
 function renderEmpty() {
+  if (state.mode === 'practice') {
+    byId('empty-title').textContent = '当前分区没有这个题型';
+    byId('empty-detail').textContent = '切换题型即可继续练习。';
+    byId('empty-action').textContent = '查看全部题型';
+    return;
+  }
   const hasReviewQuestions = state.reviewIds.length > 0;
   byId('empty-title').textContent = hasReviewQuestions ? '当前题型没有错题' : '错题本还是空的';
   byId('empty-detail').textContent = hasReviewQuestions
@@ -359,7 +378,10 @@ function showSummary() {
   if (!queue.length) return;
   const { total, answered, correct, accuracy } = getStats();
   const reference = queue.length - total;
-  byId('summary-context').textContent = `${TYPES[state.filters[state.mode]]} · ${total} 道可作答${reference ? ` · ${reference} 道仅供参考` : ''}`;
+  const context = [TYPES[state.filters[state.mode]], `${total} 道可作答`];
+  if (state.mode === 'practice' && state.scope !== 'all') context.unshift(SCOPE_NAMES[state.scope]);
+  if (reference) context.push(`${reference} 道仅供参考`);
+  byId('summary-context').textContent = context.join(' · ');
   byId('summary-answered').textContent = `${answered} / ${total}`;
   byId('summary-correct').textContent = correct;
   byId('summary-accuracy').textContent = accuracy;
@@ -378,13 +400,23 @@ const bankDescription = `${allIds.length} 道选择题 · ${singles} 道单选 �
 byId('practice-mode').addEventListener('click', () => openMode('practice'));
 byId('review-mode').addEventListener('click', () => openMode('review'));
 byId('empty-action').addEventListener('click', () => {
-  if (state.reviewIds.length) {
-    state.filters.review = 'all';
+  if (state.mode === 'practice' || state.reviewIds.length) {
+    state.filters[state.mode] = 'all';
     rebuildQueue();
   } else {
     openMode('practice');
   }
 });
+
+for (const button of scopeButtons) {
+  const { scope } = button.dataset;
+  button.querySelector('.scope-count').textContent = scope === 'all' ? allIds.length : scopeIds[scope].size;
+  button.addEventListener('click', () => {
+    if (state.scope === scope) return;
+    state.scope = scope;
+    rebuildQueue();
+  });
+}
 
 for (const button of typeButtons) {
   button.addEventListener('click', () => {
@@ -419,9 +451,9 @@ byId('summary-continue').addEventListener('click', () => {
 });
 
 byId('reset-practice').addEventListener('click', () => {
-  if (!window.confirm('重练当前题型？这会清空本范围的已答记录。')) return;
+  if (!window.confirm('重练当前题目？这会清空当前筛选范围的已答记录。')) return;
   for (const question of queue) delete state.answers[question.id];
-  for (const order of ['sequence', 'random']) delete state.positions[`practice/${state.filters.practice}/${order}`];
+  for (const order of ['sequence', 'random']) delete state.positions[positionKey(order)];
   rebuildQueue();
 });
 

@@ -52,7 +52,7 @@ a { color: inherit; }
   font: 700 1.12rem/1 "Songti SC", SimSun, serif;
 }
 .mode-nav { display: flex; align-items: center; gap: 5px; }
-.mode-nav button, .segmented button, .filter-tabs button {
+.mode-nav button, .segmented button, .filter-tabs button, .scope-tabs button {
   min-height: 40px;
   border: 0;
   border-radius: 9px;
@@ -63,8 +63,8 @@ a { color: inherit; }
   white-space: nowrap;
   color: var(--muted);
 }
-.mode-nav button:hover, .filter-tabs button:hover { background: #f0e9e2; color: var(--ink); }
-.mode-nav button[aria-pressed="true"], .filter-tabs button[aria-pressed="true"] { color: var(--accent-strong); background: var(--accent-soft); }
+.mode-nav button:hover, .filter-tabs button:hover, .scope-tabs button:hover { background: #f0e9e2; color: var(--ink); }
+.mode-nav button[aria-pressed="true"], .filter-tabs button[aria-pressed="true"], .scope-tabs button[aria-pressed="true"] { color: var(--accent-strong); background: var(--accent-soft); }
 #wrong-count {
   display: inline-grid;
   place-items: center;
@@ -95,6 +95,11 @@ a { color: inherit; }
 .segmented button[aria-pressed="true"] { background: var(--paper); color: var(--accent-strong); box-shadow: 0 1px 3px #38221d16; }
 
 .study-layout { display: grid; grid-template-columns: minmax(0, 1fr) 328px; align-items: start; gap: 24px; padding-bottom: 42px; }
+.scope-picker { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; margin-bottom: 12px; padding: 7px 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+.scope-label { color: var(--muted); font-size: .82rem; font-weight: 700; }
+.scope-tabs { display: flex; flex-wrap: wrap; gap: 3px; }
+.scope-tabs button { min-height: 36px; padding: 5px 10px; }
+.scope-count { margin-inline-start: 2px; font-size: .75em; font-variant-numeric: tabular-nums; }
 .practice-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 9px; margin-bottom: 14px; }
 .filter-tabs { display: flex; align-items: center; gap: 5px; }
 .filter-tabs button { min-width: 59px; }
@@ -238,6 +243,8 @@ dialog p { color: var(--muted); font-size: .88rem; }
   .page-intro p { font-size: .81rem; margin-top: 6px; }
   .segmented button { min-height: 33px; }
   .study-layout { gap: 13px; }
+  .scope-picker { margin-bottom: 9px; padding: 6px 8px; }
+  .scope-tabs button { min-height: 34px; padding: 4px 8px; font-size: .8rem; }
   .practice-toolbar { margin-bottom: 9px; }
   .filter-tabs button { min-height: 35px; padding: 5px 10px; min-width: 49px; font-size: .8rem; }
   .question-card { padding: 16px; border-radius: 15px; }
