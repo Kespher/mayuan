@@ -12,6 +12,9 @@ const REVIEW_LABELS = {
   'missing-e': '缺失 E 选项',
 };
 const questionsById = new Map(questionDatabase.map(question => [question.id, question]));
+const correctedAnswers = Object.fromEntries(questionDatabase
+  .filter(question => question.answerBeforeCorrection)
+  .map(question => [question.id, question.answer]));
 const allIds = [...questionsById.keys()];
 const byId = id => document.getElementById(id);
 const typeButtons = [...document.querySelectorAll('[data-type]')];
@@ -62,16 +65,18 @@ function readState() {
     next.reviewAnswers = validAnswers(saved.reviewAnswers, next.reviewIds);
     next.randomIds = validIds(saved.randomIds);
     if (saved.positions && typeof saved.positions === 'object') next.positions = saved.positions;
-    if (current === null) {
-      const wrongIds = new Set(next.wrongIds);
-      for (const question of questionDatabase) {
-        if (!question.previousAnswer) continue;
-        const choice = next.reviewAnswers[question.id] ?? next.answers[question.id];
-        if (choice === question.answer) wrongIds.delete(question.id);
-        else if (choice === question.previousAnswer) wrongIds.add(question.id);
+    const wrongIds = new Set(next.wrongIds);
+    for (const { id, answer, previousAnswer, answerBeforeCorrection } of questionDatabase) {
+      let oldAnswer = current === null ? previousAnswer : undefined;
+      if (answerBeforeCorrection) {
+        oldAnswer = saved.correctedAnswers?.[id] ?? answerBeforeCorrection;
       }
-      next.wrongIds = [...wrongIds];
+      if (!oldAnswer || oldAnswer === answer) continue;
+      const choice = next.reviewAnswers[id] ?? next.answers[id];
+      if (choice === answer) wrongIds.delete(id);
+      else if (choice === oldAnswer) wrongIds.add(id);
     }
+    next.wrongIds = [...wrongIds];
   } catch {
     return freshState();
   }
@@ -86,7 +91,7 @@ const draft = new Set();
 
 function persist() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, correctedAnswers }));
   } catch {
     byId('storage-note').textContent = '当前浏览器无法保存进度';
   }

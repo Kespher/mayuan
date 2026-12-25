@@ -108,7 +108,8 @@ def bank_version(questions):
 def apply_answer_review(questions_by_row):
     review = json.loads(ANSWER_REVIEW.read_text(encoding="utf-8"))
     previous_questions = questions_by_row.copy()
-    for row, (old_answer, new_answer) in review["changes"].items():
+    corrections = review["answerCorrections"]
+    for row, (old_answer, new_answer) in (review["changes"] | corrections).items():
         row_number = int(row)
         question = questions_by_row[row_number]
         before = "".join(sorted(old_answer))
@@ -116,12 +117,17 @@ def apply_answer_review(questions_by_row):
         if question["answer"] not in (before, after) or (len(before) == 1) != (len(after) == 1):
             raise ValueError(f"Excel 第 {row} 行的答案或题型与复核清单不符。")
         previous_questions[row_number] = {**question, "answer": before}
-        question["answer"] = after
+        # Follow-up corrections keep the storage key of the reviewed bank.
+        question["answer"] = before if row in corrections else after
 
     previous_version = bank_version(previous_questions.values())
     version = bank_version(questions_by_row.values())
     for row, (old_answer, _) in review["changes"].items():
         questions_by_row[int(row)].update(reviewStatus="updated", previousAnswer="".join(sorted(old_answer)))
+    for row, (old_answer, new_answer) in corrections.items():
+        questions_by_row[int(row)].update(
+            answer="".join(sorted(new_answer)), answerBeforeCorrection="".join(sorted(old_answer))
+        )
     for row in review["disputed"]:
         questions_by_row[row]["reviewStatus"] = "disputed"
     for row in review["examKeyMayDiffer"]:

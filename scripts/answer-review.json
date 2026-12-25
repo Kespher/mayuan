@@ -18,6 +18,9 @@
     "419": ["DCBA", "DBA"],
     "444": ["CB", "CBA"]
   },
+  "answerCorrections": {
+    "112": ["DCB", "DB"]
+  },
   "disputed": [40, 46, 62, 82, 89, 118, 156, 218, 236, 399, 436, 450, 451],
   "examKeyMayDiffer": [127, 382]
 }

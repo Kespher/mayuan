@@ -1332,8 +1332,9 @@ export const questionDatabase = [
       "在任何情况下都要争取革命的和平发展",
       "无产阶级革命有暴力和和平两种形式"
     ],
-    "answer": "BCD",
-    "type": "多选"
+    "answer": "BD",
+    "type": "多选",
+    "answerBeforeCorrection": "BCD"
   },
   {
     "id": 111,
