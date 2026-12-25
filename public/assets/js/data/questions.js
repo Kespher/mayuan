@@ -1,5 +1,6 @@
 // 由 scripts/import_questions.py 生成。
-export const bankVersion = "8ed8ca6d022cf74d";
+export const bankVersion = "fc2fb840564966cb";
+export const previousBankVersion = "8ed8ca6d022cf74d";
 export const questionDatabase = [
   {
     "id": 1,
@@ -70,8 +71,10 @@ export const questionDatabase = [
       "实践是认识的目的",
       "间接经验毫无用处"
     ],
-    "answer": "C",
-    "type": "单选"
+    "answer": "A",
+    "type": "单选",
+    "reviewStatus": "updated",
+    "previousAnswer": "C"
   },
   {
     "id": 7,
@@ -455,7 +458,8 @@ export const questionDatabase = [
       "否认真理具有客观标准"
     ],
     "answer": "D",
-    "type": "单选"
+    "type": "单选",
+    "reviewStatus": "disputed"
   },
   {
     "id": 39,
@@ -527,7 +531,8 @@ export const questionDatabase = [
       "真理是与人的具体利益相联系的"
     ],
     "answer": "C",
-    "type": "单选"
+    "type": "单选",
+    "reviewStatus": "disputed"
   },
   {
     "id": 45,
@@ -719,7 +724,8 @@ export const questionDatabase = [
       "价值的形成和实现以坚持真理为前提，而真理又必然是具有价值的"
     ],
     "answer": "ABCD",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "disputed"
   },
   {
     "id": 61,
@@ -959,7 +965,8 @@ export const questionDatabase = [
       "是不是全民的民主"
     ],
     "answer": "A",
-    "type": "单选"
+    "type": "单选",
+    "reviewStatus": "disputed"
   },
   {
     "id": 81,
@@ -970,8 +977,10 @@ export const questionDatabase = [
       "列宁",
       "斯大林"
     ],
-    "answer": "A",
-    "type": "单选"
+    "answer": "C",
+    "type": "单选",
+    "reviewStatus": "updated",
+    "previousAnswer": "A"
   },
   {
     "id": 82,
@@ -1043,7 +1052,8 @@ export const questionDatabase = [
       "实行无产阶级专政"
     ],
     "answer": "ABCD",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "disputed"
   },
   {
     "id": 88,
@@ -1114,8 +1124,10 @@ export const questionDatabase = [
       "文化斗争",
       "思想斗争"
     ],
-    "answer": "AB",
-    "type": "多选"
+    "answer": "ABD",
+    "type": "多选",
+    "reviewStatus": "updated",
+    "previousAnswer": "AB"
   },
   {
     "id": 94,
@@ -1282,8 +1294,10 @@ export const questionDatabase = [
       "19世纪批判的空想社会主义",
       "不成熟、不科学的空想社会主义"
     ],
-    "answer": "ABC",
-    "type": "多选"
+    "answer": "BC",
+    "type": "多选",
+    "reviewStatus": "updated",
+    "previousAnswer": "ABC"
   },
   {
     "id": 108,
@@ -1391,7 +1405,8 @@ export const questionDatabase = [
       "坚持马克思主义指导、共产党的领导"
     ],
     "answer": "ABCD",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "disputed"
   },
   {
     "id": 117,
@@ -1498,8 +1513,11 @@ export const questionDatabase = [
       "对未来社会作出了天才的设想",
       "找到了变革社会的革命力量"
     ],
-    "answer": "AC",
-    "type": "多选"
+    "answer": "BD",
+    "type": "多选",
+    "reviewStatus": "updated",
+    "previousAnswer": "AC",
+    "examKeyMayDiffer": true
   },
   {
     "id": 126,
@@ -1534,8 +1552,10 @@ export const questionDatabase = [
       "它们的内容是一样的",
       "它们的形式是一样的"
     ],
-    "answer": "ABCD",
-    "type": "多选"
+    "answer": "ABC",
+    "type": "多选",
+    "reviewStatus": "updated",
+    "previousAnswer": "ABCD"
   },
   {
     "id": 129,
@@ -1847,7 +1867,8 @@ export const questionDatabase = [
       "共产主义的社会状态"
     ],
     "answer": "BCD",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "disputed"
   },
   {
     "id": 155,
@@ -1968,7 +1989,8 @@ export const questionDatabase = [
       "人们有可能像自然科学那样用精确眼光研究人类社会"
     ],
     "answer": "ABE",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "restored-e"
   },
   {
     "id": 165,
@@ -1993,7 +2015,8 @@ export const questionDatabase = [
       "科学具有社会管理的功能"
     ],
     "answer": "ABDE",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "restored-e"
   },
   {
     "id": 167,
@@ -2138,7 +2161,8 @@ export const questionDatabase = [
       "社会观念结构"
     ],
     "answer": "CDE",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "restored-e"
   },
   {
     "id": 179,
@@ -2509,8 +2533,10 @@ export const questionDatabase = [
       "一种所有权资本",
       "具有特殊的运动形式G 一G＇"
     ],
-    "answer": "ABCD",
-    "type": "多选"
+    "answer": "ACD",
+    "type": "多选",
+    "reviewStatus": "updated",
+    "previousAnswer": "ABCD"
   },
   {
     "id": 210,
@@ -2594,7 +2620,8 @@ export const questionDatabase = [
       "为资产阶级建立国家提供理论依据"
     ],
     "answer": "ABCD",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "disputed"
   },
   {
     "id": 217,
@@ -2749,8 +2776,10 @@ export const questionDatabase = [
       "资本积聚有利于资本集中",
       "资本迅速集中会加快资本积累"
     ],
-    "answer": "ACD",
-    "type": "多选"
+    "answer": "CD",
+    "type": "多选",
+    "reviewStatus": "updated",
+    "previousAnswer": "ACD"
   },
   {
     "id": 230,
@@ -2810,7 +2839,8 @@ export const questionDatabase = [
       "平均利润率下降"
     ],
     "answer": "BCD",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "disputed"
   },
   {
     "id": 235,
@@ -2953,8 +2983,10 @@ export const questionDatabase = [
       "商品所有者同时获得使用价值和价值",
       "商品是使用价值和价值的对立统一"
     ],
-    "answer": "B",
-    "type": "单选"
+    "answer": "D",
+    "type": "单选",
+    "reviewStatus": "updated",
+    "previousAnswer": "B"
   },
   {
     "id": 247,
@@ -3278,7 +3310,8 @@ export const questionDatabase = [
       "不断地促进生产力和社会经济向前发展"
     ],
     "answer": "A",
-    "type": "单选"
+    "type": "单选",
+    "reviewStatus": "missing-e"
   },
   {
     "id": 274,
@@ -3291,7 +3324,8 @@ export const questionDatabase = [
       "发展中国家为了发展本国经济大量吸引外资"
     ],
     "answer": "ABCDE",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "restored-e"
   },
   {
     "id": 275,
@@ -3314,8 +3348,10 @@ export const questionDatabase = [
       "实行职工持股",
       "推行企业民主，实现劳资合作"
     ],
-    "answer": "ABD",
-    "type": "多选"
+    "answer": "ABCD",
+    "type": "多选",
+    "reviewStatus": "updated",
+    "previousAnswer": "ABD"
   },
   {
     "id": 277,
@@ -3496,7 +3532,8 @@ export const questionDatabase = [
       "跨国公司成为垄断组织的主要形式"
     ],
     "answer": "ACDE",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "restored-e"
   },
   {
     "id": 292,
@@ -3533,7 +3570,8 @@ export const questionDatabase = [
       "要求提高民族和国家自身的竞争力"
     ],
     "answer": "BCE",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "restored-e"
   },
   {
     "id": 295,
@@ -3546,7 +3584,8 @@ export const questionDatabase = [
       "运输通信现代化缩短了世界的空间距离"
     ],
     "answer": "CDE",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "restored-e"
   },
   {
     "id": 296,
@@ -3559,7 +3598,8 @@ export const questionDatabase = [
       "是经济全球化的必然要求"
     ],
     "answer": "ABCDE",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "restored-e"
   },
   {
     "id": 297,
@@ -3572,7 +3612,8 @@ export const questionDatabase = [
       "是资本输出的需要"
     ],
     "answer": "ABCDE",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "restored-e"
   },
   {
     "id": 298,
@@ -3585,7 +3626,8 @@ export const questionDatabase = [
       "社会主义制度的巩固和完善需要一个历史过程"
     ],
     "answer": "ABCDE",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "restored-e"
   },
   {
     "id": 299,
@@ -4148,8 +4190,10 @@ export const questionDatabase = [
       "商品所有者同时获得使用价值和价值",
       "商品是使用价值和价值的对立统一"
     ],
-    "answer": "B",
-    "type": "单选"
+    "answer": "D",
+    "type": "单选",
+    "reviewStatus": "updated",
+    "previousAnswer": "B"
   },
   {
     "id": 346,
@@ -4232,8 +4276,10 @@ export const questionDatabase = [
       "王安石说：“万物皆各有藕” , “藕中又自有藕。”",
       "方以智说：“交也者，合二而一。”"
     ],
-    "answer": "ACD",
-    "type": "多选"
+    "answer": "ABCD",
+    "type": "多选",
+    "reviewStatus": "updated",
+    "previousAnswer": "ACD"
   },
   {
     "id": 353,
@@ -4568,8 +4614,11 @@ export const questionDatabase = [
       "在对现存事物肯定的理解中包含否定的理解",
       "认为凡是合理的就一定存在，凡是存在就一定合理"
     ],
-    "answer": "ABC",
-    "type": "多选"
+    "answer": "BC",
+    "type": "多选",
+    "reviewStatus": "updated",
+    "previousAnswer": "ABC",
+    "examKeyMayDiffer": true
   },
   {
     "id": 381,
@@ -4773,7 +4822,8 @@ export const questionDatabase = [
       "否认真理具有客观标准"
     ],
     "answer": "D",
-    "type": "单选"
+    "type": "单选",
+    "reviewStatus": "disputed"
   },
   {
     "id": 398,
@@ -4916,8 +4966,10 @@ export const questionDatabase = [
       "静止是相对的，运动是绝对的",
       "静止和运动是相互包含的"
     ],
-    "answer": "ABCD",
-    "type": "多选"
+    "answer": "BC",
+    "type": "多选",
+    "reviewStatus": "updated",
+    "previousAnswer": "ABCD"
   },
   {
     "id": 410,
@@ -5000,8 +5052,10 @@ export const questionDatabase = [
       "团结 ― 批评 ― 团结",
       "古代朴素唯物主义与辩证法自发的结合 ― 近代唯物论辩证法的分裂 ― 现代辩证法与唯物主义的自觉结合"
     ],
-    "answer": "ABCD",
-    "type": "多选"
+    "answer": "BCD",
+    "type": "多选",
+    "reviewStatus": "updated",
+    "previousAnswer": "ABCD"
   },
   {
     "id": 417,
@@ -5012,8 +5066,10 @@ export const questionDatabase = [
       "理论本身就是物质的力量",
       "理论必须被群众掌握才能变成改造社会的物质力量"
     ],
-    "answer": "ABCD",
-    "type": "多选"
+    "answer": "ABD",
+    "type": "多选",
+    "reviewStatus": "updated",
+    "previousAnswer": "ABCD"
   },
   {
     "id": 418,
@@ -5217,7 +5273,8 @@ export const questionDatabase = [
       "与时俱进"
     ],
     "answer": "A",
-    "type": "单选"
+    "type": "单选",
+    "reviewStatus": "disputed"
   },
   {
     "id": 435,
@@ -5312,8 +5369,10 @@ export const questionDatabase = [
       "费尔巴哈",
       "笛卡尔"
     ],
-    "answer": "BC",
-    "type": "多选"
+    "answer": "ABC",
+    "type": "多选",
+    "reviewStatus": "updated",
+    "previousAnswer": "BC"
   },
   {
     "id": 443,
@@ -5385,7 +5444,8 @@ export const questionDatabase = [
       "人民性"
     ],
     "answer": "AB",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "disputed"
   },
   {
     "id": 449,
@@ -5397,7 +5457,8 @@ export const questionDatabase = [
       "“三个代表”重要思想"
     ],
     "answer": "BCD",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "disputed"
   },
   {
     "id": 450,
@@ -5482,6 +5543,7 @@ export const questionDatabase = [
       "国家资本输出"
     ],
     "answer": "DE",
-    "type": "多选"
+    "type": "多选",
+    "reviewStatus": "restored-e"
   }
 ];

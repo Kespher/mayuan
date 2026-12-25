@@ -14,6 +14,8 @@ from zipfile import ZipFile
 NS = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "public/assets/js/data/questions.js"
 VERIFIED_OPTIONS = Path(__file__).with_name("verified-options.json")
+ANSWER_REVIEW = Path(__file__).with_name("answer-review.json")
+BANK_SIZE = 456
 LETTERS = "ABCDE"
 
 
@@ -68,7 +70,7 @@ def convert(workbook, supplements, expected_count):
     ]:
         raise ValueError("工作表的第二行应依次包含标题、选项 A–D。")
 
-    questions = []
+    questions_by_row = {}
     repaired = []
     incomplete = []
     for row_number, cells in rows[2:]:
@@ -80,7 +82,7 @@ def convert(workbook, supplements, expected_count):
         if not re.fullmatch(r"[A-E]+", answer) or len(answer) != len(set(answer)):
             raise ValueError(f"Excel 第 {row_number} 行的答案无效。")
 
-        question_id = len(questions) + 1
+        question_id = len(questions_by_row) + 1
         if "E" in answer:
             candidates = supplements.get(match_key(stem, options), {})
             if len(candidates) == 1:
@@ -88,14 +90,43 @@ def convert(workbook, supplements, expected_count):
                 repaired.append(question_id)
             else:
                 incomplete.append(question_id)
-        questions.append({
+        questions_by_row[row_number] = {
             "id": question_id, "stem": stem, "options": options, "answer": answer,
             "type": "单选" if len(answer) == 1 else "多选",
-        })
+        }
 
-    if len(questions) != expected_count:
-        raise ValueError(f"题库有 {len(questions)} 题，预期 {expected_count} 题。")
-    return questions, repaired, incomplete
+    if len(questions_by_row) != expected_count:
+        raise ValueError(f"题库有 {len(questions_by_row)} 题，预期 {expected_count} 题。")
+    return questions_by_row, repaired, incomplete
+
+
+def bank_version(questions):
+    source_data = json.dumps(list(questions), ensure_ascii=False, indent=2)
+    return hashlib.sha256(source_data.encode("utf-8")).hexdigest()[:16]
+
+
+def apply_answer_review(questions_by_row):
+    review = json.loads(ANSWER_REVIEW.read_text(encoding="utf-8"))
+    previous_questions = questions_by_row.copy()
+    for row, (old_answer, new_answer) in review["changes"].items():
+        row_number = int(row)
+        question = questions_by_row[row_number]
+        before = "".join(sorted(old_answer))
+        after = "".join(sorted(new_answer))
+        if question["answer"] not in (before, after) or (len(before) == 1) != (len(after) == 1):
+            raise ValueError(f"Excel 第 {row} 行的答案或题型与复核清单不符。")
+        previous_questions[row_number] = {**question, "answer": before}
+        question["answer"] = after
+
+    previous_version = bank_version(previous_questions.values())
+    version = bank_version(questions_by_row.values())
+    for row, (old_answer, _) in review["changes"].items():
+        questions_by_row[int(row)].update(reviewStatus="updated", previousAnswer="".join(sorted(old_answer)))
+    for row in review["disputed"]:
+        questions_by_row[row]["reviewStatus"] = "disputed"
+    for row in review["examKeyMayDiffer"]:
+        questions_by_row[row]["examKeyMayDiffer"] = True
+    return previous_version, version
 
 
 def apply_temporary_single_choice(questions, incomplete_ids):
@@ -142,16 +173,22 @@ def main():
     parser.add_argument("workbook", type=Path)
     parser.add_argument("--supplement", type=Path, action="append", default=[],
                         help="可重复传入含题干及 A–E 选项的本地 JSON 题库")
-    parser.add_argument("--expected-count", type=int, default=456)
+    parser.add_argument("--expected-count", type=int, default=BANK_SIZE)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
 
-    questions, repaired, incomplete = convert(
+    questions_by_row, repaired, incomplete = convert(
         args.workbook, load_supplement([VERIFIED_OPTIONS, *args.supplement]), args.expected_count
     )
-    source_data = json.dumps(questions, ensure_ascii=False, indent=2)
-    # These corrections preserve the IDs and keys of previously gradable items.
-    version = hashlib.sha256(source_data.encode("utf-8")).hexdigest()[:16]
+    if len(questions_by_row) == BANK_SIZE:
+        previous_version, version = apply_answer_review(questions_by_row)
+    else:
+        previous_version = version = bank_version(questions_by_row.values())
+    questions = list(questions_by_row.values())
+    for question_id in repaired:
+        questions[question_id - 1]["reviewStatus"] = "restored-e"
+    for question_id in incomplete:
+        questions[question_id - 1]["reviewStatus"] = "missing-e"
     correct_option_typos(questions)
     single_choice_id = apply_temporary_single_choice(questions, incomplete)
     if single_choice_id is not None:
@@ -162,6 +199,7 @@ def main():
     args.output.write_text(
         "// 由 scripts/import_questions.py 生成。\n"
         f'export const bankVersion = "{version}";\n'
+        f'export const previousBankVersion = "{previous_version}";\n'
         f"export const questionDatabase = {data};\n",
         encoding="utf-8", newline="\n",
     )

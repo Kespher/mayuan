@@ -12,7 +12,9 @@ Excel 有 12 道题的答案涉及 E 选项。`scripts/verified-options.json` �
 
 第 46 题 D 项的「认识事物是」订正为「认识事物时」。第 60 题 B 项开头的「实践与价值」订正为「真理与价值」，本题答案为 A、B、C、D。 [真理和价值的辩证关系](https://yz.chsi.com.cn/kyzx/politics/201312/20131210/678273766.html)
 
-如需从原表重新生成数据，在项目根目录传入 Excel 文件的路径。
+`scripts/answer-review.json` 按 Excel 行号记录 17 处答案修订和 13 道存疑题。网页在题干上方显示「AI复核后修改」或「存疑」，也标出原表缺失 E 选项的 12 道题及其补录情况。Excel 修订版仅更改指定的 F 列答案。
+
+在项目根目录传入原表或答案修订版的路径，均可生成当前题库。
 
 ```powershell
 python scripts/import_questions.py '../马原选择题题库（更新）.xlsx'

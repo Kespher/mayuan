@@ -1,9 +1,16 @@
-import { bankVersion, questionDatabase } from './data/questions.js';
+import { bankVersion, previousBankVersion, questionDatabase } from './data/questions.js';
 
 const LETTERS = 'ABCDE';
 const PAGE_SIZE = 40;
 const STORAGE_KEY = `mayuan-progress-${bankVersion}`;
+const PREVIOUS_STORAGE_KEY = `mayuan-progress-${previousBankVersion}`;
 const TYPES = { all: '全部题型', single: '单选题', multiple: '多选题' };
+const REVIEW_LABELS = {
+  updated: 'AI复核后修改',
+  disputed: '存疑',
+  'restored-e': '原表缺失 E 选项 · 已补录',
+  'missing-e': '缺失 E 选项',
+};
 const questionsById = new Map(questionDatabase.map(question => [question.id, question]));
 const allIds = [...questionsById.keys()];
 const byId = id => document.getElementById(id);
@@ -41,7 +48,8 @@ function validAnswers(answers, ids) {
 function readState() {
   const next = freshState();
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    const current = localStorage.getItem(STORAGE_KEY);
+    const saved = JSON.parse(current ?? localStorage.getItem(PREVIOUS_STORAGE_KEY));
     if (!saved) return next;
     next.mode = saved.mode === 'review' ? 'review' : 'practice';
     next.order = saved.order === 'random' ? 'random' : 'sequence';
@@ -54,6 +62,16 @@ function readState() {
     next.reviewAnswers = validAnswers(saved.reviewAnswers, next.reviewIds);
     next.randomIds = validIds(saved.randomIds);
     if (saved.positions && typeof saved.positions === 'object') next.positions = saved.positions;
+    if (current === null) {
+      const wrongIds = new Set(next.wrongIds);
+      for (const question of questionDatabase) {
+        if (!question.previousAnswer) continue;
+        const choice = next.reviewAnswers[question.id] ?? next.answers[question.id];
+        if (choice === question.answer) wrongIds.delete(question.id);
+        else if (choice === question.previousAnswer) wrongIds.add(question.id);
+      }
+      next.wrongIds = [...wrongIds];
+    }
   } catch {
     return freshState();
   }
@@ -169,9 +187,19 @@ function renderQuestion(question) {
   byId('question-type').textContent = `${question.type}题`;
   byId('question-type').classList.toggle('is-multiple', multiple);
   byId('source-id').textContent = `题库 #${String(question.id).padStart(3, '0')}`;
+  const reviewTag = byId('question-review');
+  const reviewLabel = REVIEW_LABELS[question.reviewStatus];
+  reviewTag.hidden = !reviewLabel;
+  reviewTag.textContent = reviewLabel ?? '';
+  reviewTag.dataset.status = question.reviewStatus ?? '';
   byId('question-stem').textContent = question.stem;
-  byId('question-instruction').textContent = !gradable ? '原题缺少选项 E，本题仅供参考。'
+  const instruction = !gradable ? '原题缺少选项 E，本题仅供参考。'
     : multiple ? '选择所有正确选项，然后提交答案。' : '选择一项后自动判题。';
+  let reviewNote = '';
+  if (question.examKeyMayDiffer) reviewNote = '按现有题面修订，旧机考答案可能不同。';
+  if (question.reviewStatus === 'disputed') reviewNote = '暂按原题库答案判分。';
+  if (question.reviewStatus === 'missing-e' && gradable) reviewNote = '本题暂按单选练习。';
+  byId('question-instruction').textContent = `${reviewNote}${instruction}`;
 
   byId('options').replaceChildren(...question.options.map((text, i) => {
     const letter = LETTERS[i];
