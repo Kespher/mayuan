@@ -1,4 +1,4 @@
-import { bankVersion, previousBankVersion, questionDatabase, questionIdAliases } from './data/questions.js';
+import { bankVersion, previousBankVersion, questionDatabase, questionIdAliases, questionOptionLetterMap } from './data/questions.js';
 import { scopeQuestionIds } from './data/review-scope.js';
 
 const LETTERS = 'ABCDE';
@@ -52,14 +52,17 @@ function validAnswers(answers, ids) {
   const allowedIds = new Set(ids);
   const mergedAnswers = {};
   for (const [savedId, choice] of Object.entries(answers ?? {})) {
-    const id = canonicalQuestionId(Number(savedId));
+    const originalId = Number(savedId);
+    const id = canonicalQuestionId(originalId);
     if (!allowedIds.has(id)) continue;
     const question = questionsById.get(id);
     const letters = LETTERS.slice(0, question.options.length);
     if (!canGrade(question) || typeof choice !== 'string' || !choice ||
         [...choice].some(letter => !letters.includes(letter)) ||
         (question.type === '单选' && choice.length !== 1)) continue;
-    const normalized = [...new Set(choice)].sort().join('');
+    const mappedLetters = questionOptionLetterMap[originalId] ?? letters;
+    const selected = [...choice].map(letter => mappedLetters[letters.indexOf(letter)]);
+    const normalized = [...new Set(selected)].sort().join('');
     if (!mergedAnswers[id] || normalized === question.answer) mergedAnswers[id] = normalized;
   }
   return mergedAnswers;

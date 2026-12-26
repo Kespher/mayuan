@@ -2,7 +2,9 @@
 export const bankVersion = "fc2fb840564966cb";
 export const previousBankVersion = "8ed8ca6d022cf74d";
 export const questionIdAliases = {
+  "156": 357,
   "246": 345,
+  "316": 167,
   "346": 186,
   "353": 207,
   "354": 215,
@@ -10,6 +12,7 @@ export const questionIdAliases = {
   "356": 214,
   "362": 198,
   "364": 208,
+  "368": 152,
   "373": 258,
   "374": 42,
   "375": 188,
@@ -31,6 +34,9 @@ export const questionIdAliases = {
   "426": 388,
   "427": 369,
   "439": 408
+};
+export const questionOptionLetterMap = {
+  "316": "BADC"
 };
 export const questionDatabase = [
   {
@@ -1912,18 +1918,6 @@ export const questionDatabase = [
       "社会主义社会"
     ],
     "answer": "ABCD",
-    "type": "多选"
-  },
-  {
-    "id": 156,
-    "stem": "人类解放含义的有",
-    "options": [
-      "完全摆脱自然力和社会关系",
-      "获得绝对自由",
-      "从自然必然性奴役下解放出来",
-      "从社会必然性奴役下解放出来"
-    ],
-    "answer": "CD",
     "type": "多选"
   },
   {
@@ -3852,18 +3846,6 @@ export const questionDatabase = [
     "type": "单选"
   },
   {
-    "id": 316,
-    "stem": "划分唯物史观与唯心史观的根据是",
-    "options": [
-      "是否承认社会历史的规律性",
-      "是否承认阶级斗争",
-      "是否承认社会存在决定社会意识",
-      "是否承认社会意识的能动作用"
-    ],
-    "answer": "C",
-    "type": "单选"
-  },
-  {
     "id": 317,
     "stem": "列宁对辩证唯物主义物质范畴的定义是通过",
     "options": [
@@ -4393,18 +4375,6 @@ export const questionDatabase = [
       "推动社会进步的力量"
     ],
     "answer": "ABC",
-    "type": "多选"
-  },
-  {
-    "id": 368,
-    "stem": "共产主义是能够实现的社会理想是",
-    "options": [
-      "以人类社会发展规律为依据的",
-      "以资本主义社会基本矛盾的发展为依据的",
-      "可以用社会主义运动的实践来证明的",
-      "要靠社会主义的不断完善和发展来实现的"
-    ],
-    "answer": "ABCD",
     "type": "多选"
   },
   {

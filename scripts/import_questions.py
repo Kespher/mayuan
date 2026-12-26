@@ -198,27 +198,52 @@ def deduplicate_questions(questions):
     return unique, aliases
 
 
-def merge_wording_variant(questions, aliases):
-    removed_id, retained_id = 246, 345
+def merge_reviewed_duplicates(questions, aliases):
+    retained_ids = {156: 357, 246: 345, 316: 167, 368: 152}
     questions_by_id = {question["id"]: question for question in questions}
-    removed = questions_by_id.get(removed_id)
-    retained = questions_by_id.get(retained_id)
-    if (
-        removed is None or retained is None
-        or removed["options"][1] != "商品的使用价值是对它的购买消费者而言的"
-        or retained["options"] != [
-            removed["options"][0], "商品的使用价值是对购买它的消费者而言的", *removed["options"][2:]
-        ]
-        or any(removed[field] != retained[field] for field in ("stem", "answer", "type"))
-    ):
-        raise ValueError("第 246、345 题与确认过的合并版本不符。")
+    option_letter_maps = {}
+    for removed_id, retained_id in retained_ids.items():
+        removed = questions_by_id.get(removed_id)
+        retained = questions_by_id.get(retained_id)
+        pair = f"第 {removed_id}、{retained_id} 题"
+        if removed is None or retained is None or removed["type"] != retained["type"]:
+            raise ValueError(f"{pair}的题号或题型与确认过的合并版本不符。")
 
-    aliases = {
-        old_id: retained_id if current_id == removed_id else current_id
+        removed_options = removed["options"]
+        if removed_id == 246:
+            if (
+                removed["stem"] != retained["stem"]
+                or removed_options[1] != "商品的使用价值是对它的购买消费者而言的"
+            ):
+                raise ValueError(f"{pair}与确认过的 B 项语序差异不符。")
+            removed_options = [removed_options[0], "商品的使用价值是对购买它的消费者而言的", *removed_options[2:]]
+        if (
+            len(set(removed_options)) != len(removed_options)
+            or sorted(removed_options) != sorted(retained["options"])
+        ):
+            raise ValueError(f"{pair}的选项无法逐一对应。")
+
+        retained_letters = dict(zip(retained["options"], LETTERS))
+        mapped_letters = "".join(retained_letters[option] for option in removed_options)
+        original_letters = LETTERS[:len(removed_options)]
+        translated_answer = removed["answer"].translate(str.maketrans(original_letters, mapped_letters))
+        if (
+            set(removed["answer"]) - set(original_letters)
+            or "".join(sorted(translated_answer)) != retained["answer"]
+        ):
+            raise ValueError(f"{pair}的正确选项无法对应。")
+        if mapped_letters != original_letters:
+            option_letter_maps[removed_id] = mapped_letters
+
+    # An exact duplicate of a removed question has the same original option order.
+    option_letter_maps.update({
+        old_id: option_letter_maps[current_id]
         for old_id, current_id in aliases.items()
-    }
-    aliases[removed_id] = retained_id
-    return [question for question in questions if question["id"] != removed_id], aliases
+        if current_id in option_letter_maps
+    })
+    aliases = {old_id: retained_ids.get(current_id, current_id) for old_id, current_id in aliases.items()}
+    kept = [question for question in questions if question["id"] not in retained_ids]
+    return kept, aliases | retained_ids, option_letter_maps
 
 
 def main():
@@ -249,11 +274,12 @@ def main():
         print(f"第 {single_choice_id} 题暂按单选 A 判分。")
 
     aliases = {}
+    option_letter_maps = {}
     if len(questions) == BANK_SIZE:
         questions, aliases = deduplicate_questions(questions)
         print(f"合并 {len(aliases)} 条完全重复的记录。")
-        questions, aliases = merge_wording_variant(questions, aliases)
-        print("第 246 题并入第 345 题。")
+        questions, aliases, option_letter_maps = merge_reviewed_duplicates(questions, aliases)
+        print("合并已确认的题干或选项改写题。")
     data = json.dumps(questions, ensure_ascii=False, indent=2)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
@@ -261,6 +287,7 @@ def main():
         f'export const bankVersion = "{version}";\n'
         f'export const previousBankVersion = "{previous_version}";\n'
         f"export const questionIdAliases = {json.dumps(aliases, indent=2, sort_keys=True)};\n"
+        f"export const questionOptionLetterMap = {json.dumps(option_letter_maps, indent=2, sort_keys=True)};\n"
         f"export const questionDatabase = {data};\n",
         encoding="utf-8", newline="\n",
     )
