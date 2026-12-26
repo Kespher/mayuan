@@ -1,4 +1,4 @@
-import { bankVersion, previousBankVersion, questionDatabase } from './data/questions.js';
+import { bankVersion, previousBankVersion, questionDatabase, questionIdAliases } from './data/questions.js';
 import { scopeQuestionIds } from './data/review-scope.js';
 
 const LETTERS = 'ABCDE';
@@ -14,6 +14,7 @@ const REVIEW_LABELS = {
   'missing-e': '缺失 E 选项',
 };
 const questionsById = new Map(questionDatabase.map(question => [question.id, question]));
+const mergedQuestionIds = new Set(Object.values(questionIdAliases));
 const correctedAnswers = Object.fromEntries(questionDatabase
   .filter(question => question.answerBeforeCorrection)
   .map(question => [question.id, question.answer]));
@@ -38,21 +39,30 @@ function freshState() {
   };
 }
 
+function canonicalQuestionId(id) {
+  return questionIdAliases[id] ?? id;
+}
+
 function validIds(values) {
   if (!Array.isArray(values)) return [];
-  return [...new Set(values.filter(id => questionsById.has(id)))];
+  return [...new Set(values.map(canonicalQuestionId).filter(id => questionsById.has(id)))];
 }
 
 function validAnswers(answers, ids) {
-  return Object.fromEntries(ids.flatMap(id => {
-    const choice = answers?.[id];
+  const allowedIds = new Set(ids);
+  const mergedAnswers = {};
+  for (const [savedId, choice] of Object.entries(answers ?? {})) {
+    const id = canonicalQuestionId(Number(savedId));
+    if (!allowedIds.has(id)) continue;
     const question = questionsById.get(id);
     const letters = LETTERS.slice(0, question.options.length);
     if (!canGrade(question) || typeof choice !== 'string' || !choice ||
         [...choice].some(letter => !letters.includes(letter)) ||
-        (question.type === '单选' && choice.length !== 1)) return [];
-    return [[id, [...new Set(choice)].sort().join('')]];
-  }));
+        (question.type === '单选' && choice.length !== 1)) continue;
+    const normalized = [...new Set(choice)].sort().join('');
+    if (!mergedAnswers[id] || normalized === question.answer) mergedAnswers[id] = normalized;
+  }
+  return mergedAnswers;
 }
 
 function readState() {
@@ -72,9 +82,15 @@ function readState() {
     next.reviewIds = validIds(saved.reviewIds).filter(id => canGrade(questionsById.get(id)));
     next.reviewAnswers = validAnswers(saved.reviewAnswers, next.reviewIds);
     next.randomIds = validIds(saved.randomIds);
-    if (saved.positions && typeof saved.positions === 'object') next.positions = saved.positions;
+    if (saved.positions && typeof saved.positions === 'object') {
+      next.positions = Object.fromEntries(Object.entries(saved.positions)
+        .map(([key, id]) => [key, canonicalQuestionId(id)]));
+    }
     const wrongIds = new Set(next.wrongIds);
     for (const { id, answer, previousAnswer, answerBeforeCorrection } of questionDatabase) {
+      if (next.mode === 'review' && mergedQuestionIds.has(id) && next.reviewAnswers[id] === answer) {
+        wrongIds.delete(id);
+      }
       let oldAnswer = current === null ? previousAnswer : undefined;
       if (answerBeforeCorrection) {
         oldAnswer = saved.correctedAnswers?.[id] ?? answerBeforeCorrection;
@@ -466,7 +482,8 @@ byId('map-forward').addEventListener('click', () => { mapPage += 1; renderMap();
 byId('jump-form').addEventListener('submit', event => {
   event.preventDefault();
   const input = byId('jump-number');
-  const target = queue.findIndex(question => question.id === input.valueAsNumber);
+  const id = canonicalQuestionId(input.valueAsNumber);
+  const target = queue.findIndex(question => question.id === id);
   const error = byId('jump-error');
   if (target === -1) {
     error.textContent = '当前练习范围内没有这个题号。';
@@ -497,7 +514,7 @@ document.addEventListener('keydown', event => {
   event.preventDefault();
 });
 
-byId('jump-number').max = allIds.length;
+byId('jump-number').max = Math.max(...allIds, ...Object.keys(questionIdAliases).map(Number));
 byId('question-map').open = !matchMedia('(max-width: 850px)').matches;
 byId('study-layout').hidden = false;
 rebuildQueue();

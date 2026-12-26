@@ -179,6 +179,25 @@ def correct_option_typos(questions):
             question["options"][index] = corrected
 
 
+def deduplicate_questions(questions):
+    first_ids = {}
+    unique = []
+    aliases = {}
+    for question in questions:
+        key = (
+            match_key(question["stem"], question["options"]),
+            question["answer"],
+            question["type"],
+        )
+        first_id = first_ids.get(key)
+        if first_id is not None:
+            aliases[question["id"]] = first_id
+        else:
+            first_ids[key] = question["id"]
+            unique.append(question)
+    return unique, aliases
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workbook", type=Path)
@@ -205,12 +224,18 @@ def main():
     if single_choice_id is not None:
         incomplete.remove(single_choice_id)
         print(f"第 {single_choice_id} 题暂按单选 A 判分。")
+
+    aliases = {}
+    if len(questions) == BANK_SIZE:
+        questions, aliases = deduplicate_questions(questions)
+        print(f"合并 {len(aliases)} 条完全重复的记录。")
     data = json.dumps(questions, ensure_ascii=False, indent=2)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
         "// 由 scripts/import_questions.py 生成。\n"
         f'export const bankVersion = "{version}";\n'
         f'export const previousBankVersion = "{previous_version}";\n'
+        f"export const questionIdAliases = {json.dumps(aliases, indent=2)};\n"
         f"export const questionDatabase = {data};\n",
         encoding="utf-8", newline="\n",
     )
