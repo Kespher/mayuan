@@ -2,6 +2,7 @@
 export const bankVersion = "fc2fb840564966cb";
 export const previousBankVersion = "8ed8ca6d022cf74d";
 export const questionIdAliases = {
+  "246": 345,
   "346": 186,
   "353": 207,
   "354": 215,
@@ -3004,20 +3005,6 @@ export const questionDatabase = [
     ],
     "answer": "A",
     "type": "单选"
-  },
-  {
-    "id": 246,
-    "stem": "马克思说：“一切商品对它们的所有者是非使用价值，对它们的非所有者是使用价值。”这句话表明",
-    "options": [
-      "有使用价值的不一定有价值",
-      "商品的使用价值是对它的购买消费者而言的",
-      "商品所有者同时获得使用价值和价值",
-      "商品是使用价值和价值的对立统一"
-    ],
-    "answer": "D",
-    "type": "单选",
-    "reviewStatus": "updated",
-    "previousAnswer": "B"
   },
   {
     "id": 247,

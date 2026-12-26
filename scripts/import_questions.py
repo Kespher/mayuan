@@ -198,6 +198,29 @@ def deduplicate_questions(questions):
     return unique, aliases
 
 
+def merge_wording_variant(questions, aliases):
+    removed_id, retained_id = 246, 345
+    questions_by_id = {question["id"]: question for question in questions}
+    removed = questions_by_id.get(removed_id)
+    retained = questions_by_id.get(retained_id)
+    if (
+        removed is None or retained is None
+        or removed["options"][1] != "商品的使用价值是对它的购买消费者而言的"
+        or retained["options"] != [
+            removed["options"][0], "商品的使用价值是对购买它的消费者而言的", *removed["options"][2:]
+        ]
+        or any(removed[field] != retained[field] for field in ("stem", "answer", "type"))
+    ):
+        raise ValueError("第 246、345 题与确认过的合并版本不符。")
+
+    aliases = {
+        old_id: retained_id if current_id == removed_id else current_id
+        for old_id, current_id in aliases.items()
+    }
+    aliases[removed_id] = retained_id
+    return [question for question in questions if question["id"] != removed_id], aliases
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workbook", type=Path)
@@ -229,13 +252,15 @@ def main():
     if len(questions) == BANK_SIZE:
         questions, aliases = deduplicate_questions(questions)
         print(f"合并 {len(aliases)} 条完全重复的记录。")
+        questions, aliases = merge_wording_variant(questions, aliases)
+        print("第 246 题并入第 345 题。")
     data = json.dumps(questions, ensure_ascii=False, indent=2)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
         "// 由 scripts/import_questions.py 生成。\n"
         f'export const bankVersion = "{version}";\n'
         f'export const previousBankVersion = "{previous_version}";\n'
-        f"export const questionIdAliases = {json.dumps(aliases, indent=2)};\n"
+        f"export const questionIdAliases = {json.dumps(aliases, indent=2, sort_keys=True)};\n"
         f"export const questionDatabase = {data};\n",
         encoding="utf-8", newline="\n",
     )
