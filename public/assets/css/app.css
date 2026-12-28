@@ -114,6 +114,7 @@ a { color: inherit; }
 .review-tag[data-status="restored-e"] { border-color: #d9d4ce; background: #f4efe8; color: #5f544e; }
 .question-card h2 { font-size: clamp(1.15rem, 2.1vw, 1.65rem); letter-spacing: .005em; line-height: 1.56; margin: 16px 0 5px; overflow-wrap: anywhere; white-space: pre-line; }
 .question-card h2:focus, .empty-card h2:focus { outline: none; }
+.question-source { color: var(--muted); font-size: .84rem; margin: 0 0 7px; overflow-wrap: anywhere; }
 .question-instruction { color: var(--muted); font-size: .84rem; margin: 0 0 22px; }
 .options { display: grid; gap: 10px; }
 .option {

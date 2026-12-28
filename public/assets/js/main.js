@@ -1,5 +1,5 @@
 import { bankVersion, previousBankVersion, questionDatabase, questionIdAliases, questionOptionLetterMap } from './data/questions.js';
-import { scopeQuestionIds } from './data/review-scope.js';
+import { reviewTopics, scopeQuestionIds } from './data/review-scope.js';
 
 const LETTERS = 'ABCDE';
 const PAGE_SIZE = 40;
@@ -20,7 +20,10 @@ const correctedAnswers = Object.fromEntries(questionDatabase
   .map(question => [question.id, question.answer]));
 const allIds = [...questionsById.keys()];
 const scopeIds = Object.fromEntries(Object.entries(scopeQuestionIds).map(([scope, ids]) => [scope, new Set(ids)]));
-const classifiedIds = Object.values(scopeQuestionIds).flat();
+for (const question of questionDatabase) {
+  if (question.reviewCoverage) scopeIds[question.reviewCoverage].add(question.id);
+}
+const classifiedIds = Object.values(scopeIds).flatMap(ids => [...ids]);
 const hasScopeData = classifiedIds.length === allIds.length && new Set(classifiedIds).size === allIds.length &&
   classifiedIds.every(id => questionsById.has(id));
 const byId = id => document.getElementById(id);
@@ -236,6 +239,11 @@ function renderQuestion(question) {
   reviewTag.textContent = reviewLabel ?? '';
   reviewTag.dataset.status = question.reviewStatus ?? '';
   byId('question-stem').textContent = question.stem;
+  const source = byId('question-source');
+  source.hidden = !question.source;
+  source.textContent = question.source
+    ? `考点 ${reviewTopics[question.reviewTopic - 1]} · 出处 ${question.source} · 答案 ${question.answerSource}`
+    : '';
   const instruction = !gradable ? '原题缺少选项 E，本题仅供参考。'
     : multiple ? '选择所有正确选项，然后提交答案。' : '选择一项后自动判题。';
   let reviewNote = '';

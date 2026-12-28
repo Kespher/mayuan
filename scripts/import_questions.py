@@ -15,6 +15,7 @@ NS = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "public/assets/js/data/questions.js"
 VERIFIED_OPTIONS = Path(__file__).with_name("verified-options.json")
 ANSWER_REVIEW = Path(__file__).with_name("answer-review.json")
+REVIEW_QUESTIONS = Path(__file__).with_name("review-questions.json")
 BANK_SIZE = 456
 LETTERS = "ABCDE"
 
@@ -246,6 +247,44 @@ def merge_reviewed_duplicates(questions, aliases):
     return kept, aliases | retained_ids, option_letter_maps
 
 
+def review_question_key(question):
+    def normalize(text):
+        return "".join(char for char in unicodedata.normalize("NFKC", text).lower() if char.isalnum())
+
+    return normalize(question["stem"]), tuple(sorted(normalize(option) for option in question["options"]))
+
+
+def load_review_questions(questions):
+    additions = json.loads(REVIEW_QUESTIONS.read_text(encoding="utf-8"))
+    ids = set()
+    keys = {review_question_key(question) for question in questions}
+    for addition in additions:
+        question_id = addition["id"]
+        options = addition["options"]
+        answer = addition["answer"]
+        key = review_question_key(addition)
+        if question_id <= BANK_SIZE or question_id in ids or key in keys:
+            raise ValueError(f"复习补充题 {question_id} 的题号或题面重复。")
+        if (
+            not key[0] or not 4 <= len(options) <= len(LETTERS)
+            or any(not option for option in key[1]) or len(set(key[1])) != len(options)
+            or not answer or set(answer) - set(LETTERS[:len(options)])
+            or answer != "".join(sorted(set(answer)))
+            or addition["type"] not in ("单选", "多选")
+            or (addition["type"] == "单选" and len(answer) != 1)
+        ):
+            raise ValueError(f"复习补充题 {question_id} 的题面、题型或答案无效。")
+        if (
+            addition["reviewCoverage"] not in ("direct", "partial")
+            or not 1 <= addition["reviewTopic"] <= 13
+            or not addition["source"].strip() or not addition["answerSource"].strip()
+        ):
+            raise ValueError(f"复习补充题 {question_id} 的考点或来源无效。")
+        ids.add(question_id)
+        keys.add(key)
+    return sorted(additions, key=lambda question: question["id"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workbook", type=Path)
@@ -280,6 +319,9 @@ def main():
         print(f"合并 {len(aliases)} 条完全重复的记录。")
         questions, aliases, option_letter_maps = merge_reviewed_duplicates(questions, aliases)
         print("合并已确认的题干或选项改写题。")
+        review_questions = load_review_questions(questions)
+        questions.extend(review_questions)
+        print(f"补充 {len(review_questions)} 道复习范围相关题。")
     data = json.dumps(questions, ensure_ascii=False, indent=2)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
